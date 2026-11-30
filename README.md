@@ -1,0 +1,80 @@
+# Football Agent
+
+Agente de fútbol con Python 3.12+, Strands y búsqueda SearXNG. Dependencias gestionadas con `uv`; SearXNG funciona en Podman rootless.
+
+## Estructura
+
+```text
+src/
+├── __init__.py
+├── main.py          # Entrada por consola
+├── agent.py         # Agente Strands
+├── search.py        # Herramienta SearXNG y su URL
+└── football.md      # Prompt del agente
+tests/               # Pruebas sin llamadas externas
+examples/search.py   # Ejemplo HTTP conservado
+searxng/settings.yml # Configuración de SearXNG
+compose.yaml
+pyproject.toml
+uv.lock
+.env.example
+```
+
+Sin módulos reservados, memoria, base de datos ni workflows. Añadiremos estructura cuando haga falta.
+
+## Instalación
+
+Requisitos: Python 3.12+, `uv`, Podman y `podman-compose`.
+
+```bash
+uv sync --locked
+cp -n .env.example .env
+```
+
+Si `SEARXNG_SECRET` está vacío en `.env`, genera un valor con `openssl rand -hex 32` y pégalo ahí. No subas secretos al repositorio. Selecciona `.venv/bin/python` como intérprete en VS Code.
+
+## Ejecutar
+
+```bash
+podman-compose -f compose.yaml up -d searxng
+uv run --env-file .env python -m src.main "Busca noticias de fútbol"
+```
+
+El agente llama a Qwen local en llama.cpp y usa `web_search` cuando necesita datos actuales. Arranca el servidor antes:
+
+```bash
+llama serve -hf bartowski/Qwen2.5-3B-Instruct-GGUF:Q4_K_M --host 127.0.0.1 --port 9931 -c 8192 --no-mmproj
+```
+
+Chat del servidor: http://127.0.0.1:9931. `LLAMA_BASE_URL` y `LLAMA_MODEL` en `.env` apuntan a esa API.
+
+`uv --env-file .env` carga la URL de llama.cpp y `SEARXNG_URL`; Python no carga `.env` automáticamente.
+
+## SearXNG
+
+Interfaz: http://127.0.0.1:8080. La herramienta `web_search` devuelve hasta cinco fuentes con título, URL y extracto.
+
+Prueba de búsqueda sin invocar el modelo:
+
+```bash
+uv run --env-file .env python -c 'from src.search import web_search; print(web_search("fútbol FIFA"))'
+```
+
+```bash
+podman-compose -f compose.yaml ps
+podman-compose -f compose.yaml logs -f searxng
+podman-compose -f compose.yaml down
+```
+
+`down` conserva la caché; `down -v` la elimina. El contenedor y volumen anteriores de Docker quedan conservados y separados de Podman.
+
+Servicio solo local, sin autenticación. No lo expongas públicamente. Las consultas se envían a motores externos. La imagen `latest` debe fijarse antes de producción. No se configura arranque automático tras reiniciar el equipo.
+
+## Pruebas
+
+```bash
+uv run python -m unittest discover -s tests -v
+uv run python -m compileall -q src tests examples
+```
+
+Las pruebas verifican el agente, el modelo local, el prompt, los argumentos y la herramienta de búsqueda con HTTP simulado. No llaman a llama.cpp.
