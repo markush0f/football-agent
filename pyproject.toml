@@ -1,0 +1,19 @@
+[project]
+name = "football-agent"
+version = "0.1.0"
+description = "Agente con Python y Strands Agents SDK"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "ddgs>=9.16.1",
+    "httpx>=0.29.0",
+    "openai>=1.68,<4",
+    "pydantic>=2.14.4",
+    "strands-agents>=1,<2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]

@@ -1,0 +1,15 @@
+services:
+  searxng:
+    # shortcut: imagen móvil para desarrollo local; fijar un digest antes de desplegar.
+    image: docker.io/searxng/searxng:latest
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?Define SEARXNG_SECRET en .env}
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro,Z
+      - searxng-data:/var/cache/searxng
+    restart: unless-stopped
+
+volumes:
+  searxng-data:
