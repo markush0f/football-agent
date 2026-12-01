@@ -9,6 +9,7 @@ src/
 ├── __init__.py
 ├── main.py          # Entrada por consola
 ├── agent.py         # Agente Strands
+├── conversations.py # Historial y guardado de turnos en PostgreSQL
 ├── api/             # API HTTP
 ├── tools/search.py  # Búsqueda y lectura de fuentes
 └── football.md      # Prompt del agente
@@ -21,7 +22,7 @@ uv.lock
 .env.example
 ```
 
-El agente todavía no guarda conversaciones. PostgreSQL está disponible como servicio local.
+El chat guarda las conversaciones en PostgreSQL.
 
 ## Instalación
 
@@ -63,7 +64,15 @@ Con el modelo arrancado, ejecuta desde la raíz del proyecto:
 ./chat
 ```
 
-Escribe tus mensajes donde pone `Tú:`. El agente conserva el contexto mientras el chat esté abierto. Para salir, escribe `/salir` o pulsa `Ctrl+C`. Si pasas una pregunta como argumento, responde una vez y termina.
+Escribe tus mensajes donde pone `Tú:`. Cada turno completo se guarda en PostgreSQL, también si pasas una pregunta como argumento. Para salir, escribe `/salir` o pulsa `Ctrl+C`.
+
+`./chat` abre una conversación nueva y muestra su ID al guardar el primer turno. Para recuperar el contexto de la conversación 42:
+
+```bash
+./chat --resume 42
+```
+
+Solo se guardan tus mensajes y las respuestas finales, no las llamadas a herramientas ni sus resultados. El chat requiere PostgreSQL activo.
 
 ## API HTTP
 
@@ -116,7 +125,12 @@ Define `POSTGRES_PASSWORD` en `.env` con un valor generado mediante `openssl ran
 
 ```bash
 podman-compose up -d postgres
-psql -h 127.0.0.1 -p 5433 -U football_agent -d football_agent -W
+```
+
+En una base nueva, aplica el esquema una sola vez (omite este paso si ya creaste las tablas):
+
+```bash
+psql -h 127.0.0.1 -p 5433 -U football_agent -d football_agent -W -v ON_ERROR_STOP=1 -f sql/001_conversations.sql
 ```
 
 La base solo escucha en localhost desde el host. Usa el puerto `5433` para no chocar con un PostgreSQL local en `5432`. El volumen `postgres-data` conserva los datos al recrear el contenedor. No uses `podman-compose down -v` si quieres conservarlos: elimina los volúmenes del proyecto.
