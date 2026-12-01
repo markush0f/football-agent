@@ -21,7 +21,7 @@ uv.lock
 .env.example
 ```
 
-Sin módulos reservados, memoria, base de datos ni workflows. Añadiremos estructura cuando haga falta.
+El agente todavía no guarda conversaciones. PostgreSQL está disponible como servicio local.
 
 ## Instalación
 
@@ -109,6 +109,17 @@ podman-compose -f compose.yaml down
 `down` conserva la caché; `down -v` la elimina. El contenedor y volumen anteriores de Docker quedan conservados y separados de Podman.
 
 Servicio solo local, sin autenticación. No lo expongas públicamente. Las consultas se envían a motores externos. La imagen `latest` debe fijarse antes de producción. No se configura arranque automático tras reiniciar el equipo.
+
+## PostgreSQL
+
+Define `POSTGRES_PASSWORD` en `.env` con un valor generado mediante `openssl rand -hex 32`. No lo subas al repositorio.
+
+```bash
+podman-compose up -d postgres
+psql -h 127.0.0.1 -p 5433 -U football_agent -d football_agent -W
+```
+
+La base solo escucha en localhost desde el host. Usa el puerto `5433` para no chocar con un PostgreSQL local en `5432`. El volumen `postgres-data` conserva los datos al recrear el contenedor. No uses `podman-compose down -v` si quieres conservarlos: elimina los volúmenes del proyecto.
 
 ## Pruebas
 
