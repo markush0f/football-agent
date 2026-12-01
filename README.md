@@ -55,6 +55,16 @@ Chat del servidor: http://127.0.0.1:9931. `LLAMA_BASE_URL` y `LLAMA_MODEL` en `.
 
 `uv --env-file .env` carga la URL de llama.cpp y `SEARXNG_URL`; Python no carga `.env` automáticamente.
 
+### Chat en terminal
+
+Con el modelo arrancado, ejecuta desde la raíz del proyecto:
+
+```bash
+./chat
+```
+
+Escribe tus mensajes donde pone `Tú:`. El agente conserva el contexto mientras el chat esté abierto. Para salir, escribe `/salir` o pulsa `Ctrl+C`. Si pasas una pregunta como argumento, responde una vez y termina.
+
 ## API HTTP
 
 ```bash

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+
+# Carga la configuración local antes de abrir el chat.
+exec uv run --locked --env-file .env python -m src.main "$@"
