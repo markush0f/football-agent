@@ -4,7 +4,7 @@ from unittest.mock import patch
 import httpx
 
 from src.agent import agent
-from src.search import SEARXNG_URL, web_search
+from src.web.search import SEARXNG_URL, web_search
 
 
 class SearchTests(unittest.TestCase):

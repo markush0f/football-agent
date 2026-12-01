@@ -46,9 +46,30 @@ El agente llama a Qwen local en llama.cpp y usa `web_search` cuando necesita dat
 llama serve -hf bartowski/Qwen2.5-3B-Instruct-GGUF:Q4_K_M --host 127.0.0.1 --port 9931 -c 8192 --no-mmproj
 ```
 
+Si tienes una GPU NVIDIA, comprueba que `llama serve --list-devices` muestre `CUDA0` y añade `--device CUDA0 -ngl all` al comando. Usa `llama`, no un `llama-server` compilado para ROCm.
+
 Chat del servidor: http://127.0.0.1:9931. `LLAMA_BASE_URL` y `LLAMA_MODEL` en `.env` apuntan a esa API.
 
 `uv --env-file .env` carga la URL de llama.cpp y `SEARXNG_URL`; Python no carga `.env` automáticamente.
+
+## API HTTP
+
+```bash
+uv run --locked uvicorn src.api:app --host 127.0.0.1 --port 8000
+```
+
+En otra terminal, ejecuta `curl -i http://127.0.0.1:8000/status`. Devuelve HTTP 200 y `{"status":"ok"}`. Solo comprueba que la API responde; no comprueba llama.cpp ni SearXNG.
+
+## Crawl4AI
+
+Prueba local del SDK de Python, sin API, SearXNG ni llama.cpp:
+
+```bash
+uv run --locked python -m playwright install chromium  # Solo la primera vez
+uv run --locked python examples/crawl4ai_smoke.py
+```
+
+La prueba renderiza HTML local en Chromium y comprueba que el SDK genera el Markdown esperado.
 
 ## SearXNG
 

@@ -4,7 +4,7 @@ from pathlib import Path
 from strands import Agent
 from strands.models.openai import OpenAIModel
 
-from src.search import web_search
+from src.web.search import web_search
 
 LLAMA_BASE_URL = os.environ.get("LLAMA_BASE_URL", "http://127.0.0.1:9931/v1")
 LLAMA_MODEL = os.environ.get("LLAMA_MODEL", "bartowski/Qwen2.5-3B-Instruct-GGUF:Q4_K_M")

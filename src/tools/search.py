@@ -18,7 +18,7 @@ class SearchResponse(BaseModel):
 
 
 @tool
-def web_search(query: str) -> list[dict]:
+def tool_web_search(query: str) -> list[dict]:
     """Busca información en la web mediante SearXNG y devuelve hasta cinco fuentes.         
     Args:
         query: Consulta de búsqueda, por ejemplo un equipo y una fecha.
