@@ -47,11 +47,11 @@ El agente llama a Qwen local en llama.cpp y usa `web_search` cuando necesita dat
 ./scripts/start-model.sh
 ```
 
-El script requiere `llama` y mantiene el servidor en primer plano. Páralo con `Ctrl+C` cuando termines. Desde otra terminal, comprueba que esté listo con `curl -fsS http://127.0.0.1:9931/health`.
+El script requiere `llama` con `CUDA0` y carga Qwen3.6-35B-A3B desde `~/.lmstudio/models/lmstudio-community/Qwen3.6-35B-A3B-GGUF/Qwen3.6-35B-A3B-Q4_K_M.gguf`, sin descargarlo. Ejecuta los expertos del modelo en CPU para reducir el uso de VRAM.
 
-Si `llama serve --list-devices` muestra `CUDA0`, puedes arrancarlo con `./scripts/start-model.sh --device CUDA0 -ngl all`.
+El servidor se queda en primer plano. Páralo con `Ctrl+C`. Desde otra terminal, comprueba que esté listo con `curl -fsS http://127.0.0.1:9931/health`.
 
-Chat del servidor: http://127.0.0.1:9931. `LLAMA_BASE_URL` y `LLAMA_MODEL` en `.env` apuntan a esa API.
+Chat del servidor: http://127.0.0.1:9931. `./chat` usa Qwen3.6 por defecto; si tu `.env` todavía fija Qwen2.5 con `LLAMA_MODEL`, borra esa línea.
 
 `uv --env-file .env` carga la URL de llama.cpp y `SEARXNG_URL`; Python no carga `.env` automáticamente.
 
