@@ -74,6 +74,20 @@ Escribe tus mensajes donde pone `Tú:`. Cada turno completo se guarda en Postgre
 
 Solo se guardan tus mensajes y las respuestas finales, no las llamadas a herramientas ni sus resultados. El chat requiere PostgreSQL activo.
 
+## Frontend de demostración
+
+Chat en Astro, React, TypeScript y Tailwind. Usa Bun 1.4.4 para instalar dependencias y Node.js 22.23.4 o posterior para ejecutar Astro.
+
+```bash
+cd frontend
+bun install --frozen-lockfile
+bun run dev
+```
+
+Abre http://localhost:4321. Usa mensajes simulados y renderiza Markdown con `react-markdown` y `remark-gfm`. No necesita backend, modelo ni base de datos. El historial de la demo se pierde al recargar la página.
+
+Para validar el frontend, ejecuta `bun run check` y `bun run build` desde `frontend/`.
+
 ## API HTTP
 
 ```bash

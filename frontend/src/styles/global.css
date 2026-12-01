@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #233020;
+  background: #f5f7f1;
+  --shadow-card: 0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px -1px oklch(0 0 0 / 0.06), 0 2px 4px 0 oklch(0 0 0 / 0.04);
+}
+
+.workspace {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 31rem;
+}
+
+.sidebar { background: #202c22; }
+.chat-panel { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.micro { font-size: .6875rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+.new-chat { background: #d6f472; color: #202b1e; }
+.thread { color: #e1e9dd; }
+.thread[aria-current] { background: #344734; border-color: #667c60; }
+button:enabled { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid #3c7336; outline-offset: 2px; }
+.sidebar :focus-visible { outline-color: #d6f472; }
+.composer:focus-within { border-color: #3c7336; }
+.user-message, .markdown { overflow-wrap: anywhere; }
+.markdown { box-shadow: var(--shadow-card); font-size: .9375rem; line-height: 1.65; }
+.markdown > * + * { margin-block-start: .8rem; }
+.markdown :is(h1, h2, h3, h4, h5, h6) { font-weight: 750; line-height: 1.25; }
+.markdown :is(h1, h2, h3) { font-size: clamp(1.125rem, 3vw, 1.375rem); letter-spacing: -.025em; }
+.markdown strong { font-weight: 700; }
+.markdown a { color: #2c652c; text-decoration: underline; text-underline-offset: .18em; }
+.markdown ul, .markdown ol { padding-inline-start: 1.4em; }
+.markdown ul { list-style: disc; }
+.markdown ol { list-style: decimal; }
+.markdown blockquote { border-inline-start: 3px solid #8eac7d; padding-inline-start: .75rem; color: #4a5945; font-size: .875rem; }
+.markdown code { background: #edf2e8; border-radius: .25rem; padding: .1em .3em; }
+.markdown pre { overflow: auto; overscroll-behavior: contain; background: #edf2e8; border-radius: .5rem; padding: .75rem; }
+.markdown pre code { padding: 0; }
+.table-scroll { overflow-x: auto; overscroll-behavior: contain; border: 1px solid #d5ded0; border-radius: .625rem; }
+.markdown table { width: 100%; font-size: .875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.markdown th, .markdown td { padding: .45rem .7rem; }
+.markdown th { background: #edf2e8; }
+.markdown tr + tr, .markdown tbody tr:first-child { border-top: 1px solid #d5ded0; }
+
+@media (min-width: 48rem) {
+  .workspace { grid-template: minmax(0, 1fr) / 16rem minmax(0, 1fr); }
+}
+
+@media (hover: hover) {
+  .new-chat:hover { background: #c8e665; }
+  .thread:not([aria-current]):hover { background: #2d3f2f; }
+}
+
+@media (forced-colors: active) {
+  .markdown, .thread[aria-current] { border-color: CanvasText; }
+}
