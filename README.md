@@ -9,7 +9,8 @@ src/
 ├── __init__.py
 ├── main.py          # Entrada por consola
 ├── agent.py         # Agente Strands
-├── search.py        # Herramienta SearXNG y su URL
+├── api/             # API HTTP
+├── tools/search.py  # Búsqueda y lectura de fuentes
 └── football.md      # Prompt del agente
 tests/               # Pruebas sin llamadas externas
 examples/search.py   # Ejemplo HTTP conservado
@@ -43,10 +44,12 @@ uv run --env-file .env python -m src.main "Busca noticias de fútbol"
 El agente llama a Qwen local en llama.cpp y usa `web_search` cuando necesita datos actuales. Arranca el servidor antes:
 
 ```bash
-llama serve -hf bartowski/Qwen2.5-3B-Instruct-GGUF:Q4_K_M --host 127.0.0.1 --port 9931 -c 8192 --no-mmproj
+./scripts/start-model.sh
 ```
 
-Si tienes una GPU NVIDIA, comprueba que `llama serve --list-devices` muestre `CUDA0` y añade `--device CUDA0 -ngl all` al comando. Usa `llama`, no un `llama-server` compilado para ROCm.
+El script requiere `llama` y mantiene el servidor en primer plano. Páralo con `Ctrl+C` cuando termines. Desde otra terminal, comprueba que esté listo con `curl -fsS http://127.0.0.1:9931/health`.
+
+Si `llama serve --list-devices` muestra `CUDA0`, puedes arrancarlo con `./scripts/start-model.sh --device CUDA0 -ngl all`.
 
 Chat del servidor: http://127.0.0.1:9931. `LLAMA_BASE_URL` y `LLAMA_MODEL` en `.env` apuntan a esa API.
 
@@ -55,10 +58,16 @@ Chat del servidor: http://127.0.0.1:9931. `LLAMA_BASE_URL` y `LLAMA_MODEL` en `.
 ## API HTTP
 
 ```bash
-uv run --locked uvicorn src.api:app --host 127.0.0.1 --port 8000
+uv run --locked --env-file .env uvicorn src.api.api:app --host 127.0.0.1 --port 8000
 ```
 
 En otra terminal, ejecuta `curl -i http://127.0.0.1:8000/status`. Devuelve HTTP 200 y `{"status":"ok"}`. Solo comprueba que la API responde; no comprueba llama.cpp ni SearXNG.
+
+Con SearXNG arrancado, prueba la búsqueda sin llamar a llama.cpp:
+
+```bash
+curl -X POST 'http://127.0.0.1:8000/search?query=noticias%20de%20f%C3%BAtbol'
+```
 
 ## Crawl4AI
 
@@ -73,12 +82,12 @@ La prueba renderiza HTML local en Chromium y comprueba que el SDK genera el Mark
 
 ## SearXNG
 
-Interfaz: http://127.0.0.1:8080. La herramienta `web_search` devuelve hasta cinco fuentes con título, URL y extracto.
+Interfaz: http://127.0.0.1:8080. `web_search` y `POST /search` devuelven hasta cinco fuentes con título, URL y extracto. Sin lista fija de medios, intentan leer la primera fuente con una IP pública. Descargan el HTML por HTTP o HTTPS, en el puerto estándar y sin seguir redirecciones. Crawl4AI añade hasta 4000 caracteres de `markdown`. Si la página no se puede leer, conservan el extracto. La búsqueda no ejecuta JavaScript ni requiere Chromium.
 
 Prueba de búsqueda sin invocar el modelo:
 
 ```bash
-uv run --env-file .env python -c 'from src.search import web_search; print(web_search("fútbol FIFA"))'
+uv run --env-file .env python -c 'from src.tools.search import web_search; print(web_search("fútbol FIFA"))'
 ```
 
 ```bash

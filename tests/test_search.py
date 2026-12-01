@@ -4,7 +4,7 @@ from unittest.mock import patch
 import httpx
 
 from src.agent import agent
-from src.web.search import SEARXNG_URL, web_search
+from src.tools.search import SEARXNG_URL, search
 
 
 class SearchTests(unittest.TestCase):
@@ -19,8 +19,8 @@ class SearchTests(unittest.TestCase):
             {"title": f"Fuente {i}", "url": f"https://example.com/{i}", "engine": "test"}
             for i in range(7)
         ]}
-        with patch("src.search.httpx.get", return_value=self.response(payload)) as get:
-            results = web_search("fútbol")
+        with patch("src.tools.search.httpx.get", return_value=self.response(payload)) as get:
+            results = search("fútbol")
         self.assertEqual(len(results), 5)
         self.assertEqual(results[0], {"title": "Fuente 0", "url": "https://example.com/0", "content": ""})
         get.assert_called_once_with(
@@ -30,32 +30,32 @@ class SearchTests(unittest.TestCase):
         )
 
     def test_empty_results(self):
-        with patch("src.search.httpx.get", return_value=self.response({"results": []})):
-            self.assertEqual(web_search("fútbol"), [])
+        with patch("src.tools.search.httpx.get", return_value=self.response({"results": []})):
+            self.assertEqual(search("fútbol"), [])
 
     def test_rejects_blank_query(self):
-        with patch("src.search.httpx.get") as get:
+        with patch("src.tools.search.httpx.get") as get:
             with self.assertRaises(ValueError):
-                web_search("  ")
+                search("  ")
             get.assert_not_called()
 
     def test_http_failure_and_timeout(self):
         for error in (httpx.ConnectError("offline"), httpx.ReadTimeout("timeout")):
-            with self.subTest(error=error), patch("src.search.httpx.get", side_effect=error):
+            with self.subTest(error=error), patch("src.tools.search.httpx.get", side_effect=error):
                 with self.assertRaisesRegex(RuntimeError, "No se pudo consultar"):
-                    web_search("fútbol")
-        with patch("src.search.httpx.get", return_value=self.response({}, 403)):
+                    search("fútbol")
+        with patch("src.tools.search.httpx.get", return_value=self.response({}, 403)):
             with self.assertRaisesRegex(RuntimeError, "API JSON"):
-                web_search("fútbol")
+                search("fútbol")
 
     def test_rejects_invalid_payloads(self):
         for payload in ({}, {"results": "invalid"}, {"results": [{"title": "test", "url": "javascript:alert(1)"}]}):
             with self.subTest(payload=payload), patch(
-                "src.search.httpx.get", return_value=self.response(payload)
+                "src.tools.search.httpx.get", return_value=self.response(payload)
             ):
                 with self.assertRaisesRegex(RuntimeError, "JSON inválida"):
-                    web_search("fútbol")
+                    search("fútbol")
         response = httpx.Response(200, text="<html/>", request=httpx.Request("GET", SEARXNG_URL))
-        with patch("src.search.httpx.get", return_value=response):
+        with patch("src.tools.search.httpx.get", return_value=response):
             with self.assertRaisesRegex(RuntimeError, "JSON inválida"):
-                web_search("fútbol")
+                search("fútbol")
